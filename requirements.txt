@@ -17,3 +17,6 @@ pillow
 streamlit
 
 librosa
+torch
+scipy
+webrtcvad-wheels
