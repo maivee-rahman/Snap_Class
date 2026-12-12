@@ -20,6 +20,8 @@ import pandas as pd
 
 from src.database.config import supabase
 
+import traceback
+
 
 from src.components.dialog_voice_attendance import voice_attendance_dialog
 
@@ -330,18 +332,27 @@ def teacher_screen_login():
 
 
 def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_confirm):
-    if not teacher_username or not teacher_name or not teacher_pass:
-        return False, "All Fields are required!"
-    if check_teacher_exists(teacher_username):
-        return False, "Username already taken"
-    if teacher_pass != teacher_pass_confirm:
-        return False, "Password doesn't match"
-    
+
     try:
+        if not teacher_username or not teacher_name or not teacher_pass:
+            return False, "All Fields are required!"
+
+        if teacher_pass != teacher_pass_confirm:
+            return False, "Password doesn't match"
+
+        if check_teacher_exists(teacher_username):
+            return False, "Username already taken"
+
         create_teacher(teacher_username, teacher_pass, teacher_name)
-        return True, "Sucessfully Created! Login Now"
+
+        return True, "Successfully Created! Login Now"
+
     except Exception as e:
-        return False, "Unexpected Error!"
+        print("\n========== TEACHER REGISTRATION ERROR ==========")
+        traceback.print_exc()
+        print("================================================\n")
+
+        return False, f"Registration failed: {type(e).__name__}. Check terminal."
     
 
 def teacher_screen_register():
