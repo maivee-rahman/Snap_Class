@@ -1,4 +1,4 @@
-from src.database.config import supabase
+from src.database.config import supabase, supabase_admin
 import bcrypt
 
 
@@ -11,25 +11,46 @@ def check_pass(pwd, hashed):
 
 
 def check_teacher_exists(username):
-    # Check for unique username, returns false when username is already taken
-    response = supabase.table("teachers").select("username").eq("username", username).execute()
-    return len(response.data) > 0 
+    response = (
+        supabase_admin
+        .table("teachers")
+        .select("username")
+        .eq("username", username)
+        .execute()
+    )
+    return len(response.data) > 0
 
 
 
 def create_teacher(username, password, name):
 
-    data = { "username" : username, "password": hash_pass(password), "name": name}
-    response = supabase.table("teachers").insert(data).execute()
+    data = {
+        "username": username,
+        "password": hash_pass(password),
+        "name": name
+    }
+
+    response = supabase_admin.table("teachers").insert(data).execute()
+
     return response.data
 
 
 def teacher_login(username, password):
-    response = supabase.table("teachers").select("*").eq("username", username).execute()
+
+    response = (
+        supabase_admin
+        .table("teachers")
+        .select("*")
+        .eq("username", username)
+        .execute()
+    )
+
     if response.data:
         teacher = response.data[0]
-        if check_pass(password, teacher['password']):
+
+        if check_pass(password, teacher["password"]):
             return teacher
+
     return None
 
 
